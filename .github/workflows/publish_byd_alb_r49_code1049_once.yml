@@ -1,0 +1,78 @@
+name: Stage signed BYD ALB R49 for existing in-app update
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish_byd_alb_r49_code1049_once.yml'
+permissions:
+  contents: write
+concurrency:
+  group: byd-alb-qa-binary
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APK_PATH: byd-alb/BYD_ALB_01.01_02_R49.apk
+      APK_SHA: 108999162ed72daf9a16d261b290726c3693b3deab04577946a7f2170305152f
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the R46 baseline and reconstruct the approved R49 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/publish_byd_alb_r49_code1049_once.yml'
+          test "$(git hash-object byd-alb/manifest.json)" = 6b5cf44ea5e66976aee4a47152c01d529ba63428
+          test ! -e "$APK_PATH"
+          parts=(
+            76323c7affcfcf94b71d85bbb51f84dd64bb32f0
+            0e5842c75e268e329e0b322c9d6f2816c634a33a
+            0c5639059b70dd8da89fe520a1bac462531a9f90
+            8c99abd204adeffd4f6e67509ffd227db9307356
+            77c96d353e2e44b0aaca4b77fd59b26404130839
+            4c51d6a3b43f5d472712cb4e71c21eeb1f6efbeb
+            790a4f858b8b4a16859ceb200a0ba69a6bd0635d
+            cf6488975b8ec9fa23658019131aea3fd83424ae
+            f618e5fcc68816fe44cf5cee520a677212e9fb35
+            e3f0c3adf65d9efece73223cfd4638bcd8bb3eff
+            1a1ddce15afdc8afc0f6832b7a7a129c9bb7492e
+            524cdca72c8c137e16ef85f6185e81bd6099426f
+          )
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          for sha in "${parts[@]}"; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/git/blobs/$sha" > "$work/part"
+            test "$(git hash-object "$work/part")" = "$sha"
+            cat "$work/part" >> "$work/apk.gz"
+          done
+          echo "5c2c26b21450ae84a6b831bb37e884bacbf1232f530b0d8389c7feb89df16bcd  $work/apk.gz" | sha256sum -c -
+          gzip -dc "$work/apk.gz" > "$work/verified.apk"
+          test "$(stat -c %s "$work/verified.apk")" = 18989108
+          echo "$APK_SHA  $work/verified.apk" | sha256sum -c -
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$aapt" dump badging "$work/verified.apk" > "$work/badging"
+          grep -Fq "package: name='com.seunghyun.bydautolock.test' versionCode='1049' versionName='01.01_02_R49'" "$work/badging"
+          "$apksigner" verify --verbose --print-certs "$work/verified.apk" > "$work/signer"
+          cat "$work/signer"
+          grep -Fiq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$work/signer"
+          grep -Fiq '65637d09d45b6b05096c7831d92f65a039c6e3b06fdef6632601d7766ea05403' "$work/signer"
+          cp "$work/verified.apk" "$APK_PATH"
+      - name: Publish only the verified R49 binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$APK_SHA  $APK_PATH" | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$APK_PATH"
+          test "$(git diff --cached --name-only)" = "$APK_PATH"
+          git diff --cached --check
+          git commit -m 'Publish verified BYD ALB R49 QA APK binary [skip ci]'
+          git push origin HEAD:main
