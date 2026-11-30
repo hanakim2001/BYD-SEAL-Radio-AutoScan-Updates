@@ -1,7 +1,7 @@
 {
-  "versionCode": 227,
+  "versionCode": 228,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE227.apk",
-  "sha256": "e97a3b6d7eb9b28538752df9fa51589bb5c1a4657a92c54f59e85ea1866c833e",
-  "releaseNotes": "R12 code227 실차 시험판: TPMS 무효값 및 주행가능거리 조회 개선, WEB 시간초과·복구, iRADIO 미리듣기 소유권·출력 진단, HUD/TURN 응답 연동 개선. 주차 상태에서 시험. 기존 앱 삭제 금지. HUD/TURN·차량정보·실제 음량 및 순정 재생 미확인."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE228.apk",
+  "sha256": "d4a10191ab0b2cd9ffa54711190c12efbe142a62e63f958d1a1a0a3b3a28f146",
+  "releaseNotes": "R13 code228 실차 시험판: 차량정보 독립 수신·재확인, HUD 안내 복구·종료 처리, 방향지시등 최신 신호 우선, 순정 FM/BT 복귀·주파수 확인, iRADIO 오디오 포커스 개선. 주차 상태에서 시험. 기존 앱 삭제 금지. 실차 표시·재생·음량 미확인."
 }
