@@ -1,0 +1,65 @@
+name: Verify public R50 APK and activate existing ALB manifest last
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify_byd_alb_r50_code1050_manifest_last.yml'
+permissions:
+  contents: write
+concurrency:
+  group: byd-alb-qa-binary
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Independently download both public APK URLs and verify all bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/verify_byd_alb_r50_code1050_manifest_last.yml'
+          test "$(git hash-object byd-alb/manifest.json)" = d23b4d6ae410bb3d078ef0de83aad9c8ad9b9128
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          for revision in 'a52d4d4b2c75190413deb718cca34800ab09f913' main; do
+            curl --fail --silent --show-error --location --proto '=https' --max-time 120 "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/$revision/byd-alb/BYD_ALB_01.01_02_R50.apk" -o "$work/$revision.apk"
+            test "$(stat -c %s "$work/$revision.apk")" = 18989760
+            echo "530c7aa33a5356a4b145fa600a5ffd8f398f958c3cf1ea960a1c63922c6b1b38  $work/$revision.apk" | sha256sum -c -
+            test "$(git hash-object "$work/$revision.apk")" = 0b3861775c6588eed305cf84f8778edbf57ed784
+          done
+          cmp "$work/a52d4d4b2c75190413deb718cca34800ab09f913.apk" "$work/main.apk"
+          cmp "$work/main.apk" byd-alb/BYD_ALB_01.01_02_R50.apk
+          echo 'PASS anonymous pinned and main public APK full-byte verification'
+      - name: Activate only the existing ALB manifest after verified public bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "$(git hash-object byd-alb/manifest.json)" = d23b4d6ae410bb3d078ef0de83aad9c8ad9b9128
+          cat > byd-alb/manifest.json <<'JSON'
+          {
+            "packageName": "com.seunghyun.bydautolock.test",
+            "channel": "QA",
+            "status": "released",
+            "updatedAt": "2026-12-02",
+            "versionCode": 1050,
+            "versionName": "01.01_02_R50",
+            "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/byd-alb/BYD_ALB_01.01_02_R50.apk",
+            "sha256": "530c7aa33a5356a4b145fa600a5ffd8f398f958c3cf1ea960a1c63922c6b1b38",
+            "changes": "R50 QA: OTA 배포 상태·채널·패키지 검증 개선. 기존 R49 자동 잠금·해제, 감도·시간·설정·QR·키·서명 유지. 신규 서버 로그인·SOC/ODO·트렁크 닫힘 기능 없음. 앱 내 업데이트 실차 확인 필요."
+          }
+          JSON
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- byd-alb/manifest.json
+          test "$(git diff --cached --name-only)" = byd-alb/manifest.json
+          git diff --cached --check
+          git commit -m 'Activate verified BYD ALB R50 in-app update [skip ci]'
+          git push origin HEAD:main
+          echo 'PASS existing ALB manifest activated last'
