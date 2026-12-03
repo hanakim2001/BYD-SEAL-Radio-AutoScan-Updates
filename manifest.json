@@ -1,7 +1,7 @@
 {
-  "versionCode": 230,
+  "versionCode": 231,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE230.apk",
-  "sha256": "369883c2c057960ec055978abfad8828ed270923e0f3fb88127f3fff9d651c90",
-  "releaseNotes": "R15 code230 실차 시험판: 차량정보 실제 권한 복구, TPMS 온도 대체 조회, 기어정보 검증, HUD 미디어 권한 재연결, 음악·OTT·WEB 가독성 및 선택형 iRADIO 음량 보정. 주차 시험, 기존 앱 삭제 금지. 실차 미확인."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE231.apk",
+  "sha256": "4d0d32fffb0f58430bc9247c7d0904bfc21b7ff302ccbed7e85e7760090eb445",
+  "releaseNotes": "R16 code231 실차 시험판: 차량정보 이벤트 기반 수신, TPMS 독립 조회, HUD 연결 복원, 전체 수신값 보기, iRADIO 배치 및 WEB 복구. 실제 차량 권한과 작동은 미확인. 주차 시험, 기존 앱 삭제 금지."
 }
