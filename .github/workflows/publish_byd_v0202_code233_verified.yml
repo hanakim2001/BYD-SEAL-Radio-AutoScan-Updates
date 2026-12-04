@@ -30,7 +30,7 @@ jobs:
           req=json.loads(pathlib.Path('.github/publish-v0202-code233-request.json').read_text())
           current=json.loads(pathlib.Path('manifest.json').read_text())
           assert current['versionCode']==232 and current['sha256']=='812355ad98d30015e649c41cea0f9f846b43342ca750993cf539ea014e4f2131', 'Do not overwrite unexpected version'
-          assert req['source_run']==47233917701
+          assert req['source_run']==47357785209
           assert req['artifact_id']==15852614014
           assert req['source_sha']=='5c626f32f567127d47b607ac05f0f579ded0b064'
           assert req['apk_name']=='BYD_AUDIO_02.02.233.R18.apk'
