@@ -1,0 +1,118 @@
+name: Publish and activate verified R56 QA OTA in one run
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish_byd_alb_r51_code1056_once.yml'
+permissions:
+  contents: write
+concurrency:
+  group: byd-alb-qa-binary
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APK_PATH: byd-alb/BYD_ALB_01.01_02_R56.apk
+      APK_SHA: a9ba40ac4e365353dc3e749559b24951191c2f23aa5f884841f6f69d251708b0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the R51 baseline and reconstruct the approved R56 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/publish_byd_alb_r51_code1056_once.yml'
+          test "$(git hash-object byd-alb/manifest.json)" = 34d2836d2db6b6af0a0794e4aeefc9788bd8d17c
+          test ! -e "$APK_PATH"
+          parts=(
+            18d7eaf50fdc1f2f40e109c3b615b14c15ba3f1e
+            8a31f324f6a879e67dfeef6e7cfa7e6a1993696c
+            68400230cbbbabd9fd0aedfca8baee555df020cb
+            1e20025443556aa55ab6346a1930cc20aed5ebc6
+            524e788e6225fc889f22542eadb1ebd839997ab5
+            6b7d707b2de709f5a68d376baedbd063d92ee459
+            d291919f6977ae1a321a622972fcb8b4eade2614
+            0f917d8759504b2bb5d2c3466150a2de45fdfebe
+            8eb21ecec3b62a4a468f53b22453d7834fed7d77
+            9fcad78bcb5bdf18249b7cfa53bf251015167186
+            6448927f75d8012ea43aa4008d555510c83916e5
+            6c92f7e11b0d0b8f6eea2ff33b457bafe74a51c0
+          )
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          for sha in "${parts[@]}"; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/git/blobs/$sha" > "$work/part"
+            test "$(git hash-object "$work/part")" = "$sha"
+            cat "$work/part" >> "$work/apk.gz"
+          done
+          echo "b0a93047e386a1c10d36398df585943fff246c11bd2820243f0d9c4ae5d60349  $work/apk.gz" | sha256sum -c -
+          gzip -dc "$work/apk.gz" > "$work/verified.apk"
+          test "$(stat -c %s "$work/verified.apk")" = 19253962
+          echo "$APK_SHA  $work/verified.apk" | sha256sum -c -
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$aapt" dump badging "$work/verified.apk" > "$work/badging"
+          grep -Fq "package: name='com.seunghyun.bydautolock.test' versionCode='1056' versionName='01.01_02_R56'" "$work/badging"
+          "$apksigner" verify --verbose --print-certs "$work/verified.apk" > "$work/signer"
+          cat "$work/signer"
+          grep -Fiq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$work/signer"
+          grep -Fiq '65637d09d45b6b05096c7831d92f65a039c6e3b06fdef6632601d7766ea05403' "$work/signer"
+          cp "$work/verified.apk" "$APK_PATH"
+      - name: Publish only the verified R56 binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$APK_SHA  $APK_PATH" | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$APK_PATH"
+          test "$(git diff --cached --name-only)" = "$APK_PATH"
+          git diff --cached --check
+          git commit -m 'Publish verified BYD ALB R56 QA APK binary [skip ci]'
+          git push origin HEAD:main
+
+      - name: Independently verify public APK bytes then activate manifest last
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          binary_commit="$(git rev-parse HEAD)"
+          for revision in "$binary_commit" main; do
+            curl --fail --silent --show-error --location --proto '=https' --retry 3 --max-time 120 "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/$revision/$APK_PATH" -o "$work/$revision.apk"
+            test "$(stat -c %s "$work/$revision.apk")" = 19253962
+            echo "$APK_SHA  $work/$revision.apk" | sha256sum -c -
+            test "$(git hash-object "$work/$revision.apk")" = 340d9a3e7db2afdafd0f133ea21735acd199500c
+            cmp "$work/$revision.apk" "$APK_PATH"
+          done
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$binary_commit"
+          test "$(git hash-object byd-alb/manifest.json)" = 34d2836d2db6b6af0a0794e4aeefc9788bd8d17c
+          cat > byd-alb/manifest.json <<'JSON'
+          {
+            "packageName": "com.seunghyun.bydautolock.test",
+            "channel": "QA",
+            "status": "released",
+            "updatedAt": "2026-12-06",
+            "versionCode": 1056,
+            "versionName": "01.01_02_R56",
+            "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/byd-alb/BYD_ALB_01.01_02_R56.apk",
+            "sha256": "a9ba40ac4e365353dc3e749559b24951191c2f23aa5f884841f6f69d251708b0",
+            "changes": "R56 QA: 기존 R51 제어·설정 그대로 유지. OverDrive HTTPS 별도 읽기 전용 조회(SOC·ODO·주행 가능 거리·실내온도·트렁크 보고 상태) 추가. 실차 미검증, BYD 직접 로그인·원거리 제어 미완료. R54/R55 잠금 복구 후보 미포함."
+          }
+          JSON
+          git add -- byd-alb/manifest.json
+          test "$(git diff --cached --name-only)" = byd-alb/manifest.json
+          git diff --cached --check
+          git commit -m 'Activate verified BYD ALB R56 in-app QA update [skip ci]'
+          git push origin HEAD:main
+          git fetch origin main
+          git show origin/main:byd-alb/manifest.json > "$work/manifest.json"
+          cmp "$work/manifest.json" byd-alb/manifest.json
+          echo 'PASS R56 public APK verification and manifest-last activation readback'
