@@ -1,7 +1,7 @@
 {
-  "versionCode": 233,
+  "versionCode": 234,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE233.apk",
-  "sha256": "fefc330191a21a13d34ed0127503d222170c3a69839064f3eb3b5264d4d66ab1",
-  "releaseNotes": "R18 code233 실차 시험판: 차량정보 수신 담당 자동 전환, SOC·ODO·속도·주행가능거리 수신 개선, TPMS 독립 수신, HUD 안내 입력·종료 복원, 방향지시등 좌우·OFF 수신 경로. 실제 차량 권한과 작동은 미확인. 주차 시험, 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE234.apk",
+  "sha256": "6f69a4d175b69f90b40024646c658df94dc0b9f5066eda69a9dda34ba1a6c63b",
+  "releaseNotes": "R19/234 주차 실차 시험판: 방향지시등 초기·연속 수신 및 OFF 복원 강화, DiPlus 선택형 차량정보·공기압 수신, 주행가능거리 콜백, 4륜 온도 선택 구독, 순정 지도 HUD 대체 시험. 선택형 경로는 기존 설치·권한 및 차량 호환 필요. 실제 수신·출력 미확인. 기존 앱 삭제 금지."
 }
