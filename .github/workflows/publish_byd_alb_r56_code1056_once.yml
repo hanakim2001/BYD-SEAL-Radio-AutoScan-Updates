@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/publish_byd_alb_r51_code1056_once.yml'
+      - '.github/workflows/publish_byd_alb_r56_code1056_once.yml'
 permissions:
   contents: write
 concurrency:
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/publish_byd_alb_r51_code1056_once.yml'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/publish_byd_alb_r56_code1056_once.yml'
           test "$(git hash-object byd-alb/manifest.json)" = 34d2836d2db6b6af0a0794e4aeefc9788bd8d17c
           test ! -e "$APK_PATH"
           parts=(
