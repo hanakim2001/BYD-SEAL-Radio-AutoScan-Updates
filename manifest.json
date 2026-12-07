@@ -1,7 +1,7 @@
 {
-  "versionCode": 236,
+  "versionCode": 237,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE236.apk",
-  "sha256": "0f95fbe490b8e5290772ad12592c93378e7cbe57bfafeaf808b2916ac8c86a3f",
-  "releaseNotes": "R21/236 주차 실차 시험판: SOC·ODO·속도·주행가능거리 읽기 복구, 구형 SDK 호환, 네 바퀴 공기압 및 온도 수신, 절전·권한 복귀 개선. 기존 HUD·카메라 대체 경로 유지. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE237.apk",
+  "sha256": "85bb7d3b1c8968fb9dd5277c6687d811b29918d25e1a15ebfa8f81e018bfae01",
+  "releaseNotes": "R22/237 주차 실차 시험판: 최초 네 바퀴 온도 수신·일괄 저장, 총 ODO와 EV 주행거리 구분, 절전 및 권한 복귀 수신 개선, 실제 공기압 콜백을 활용한 독립 조회 보강. R21 기능 누적 포함. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
 }
