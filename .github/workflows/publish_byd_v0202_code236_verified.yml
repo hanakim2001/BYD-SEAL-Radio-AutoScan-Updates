@@ -1,0 +1,135 @@
+name: Publish verified BYD code236 via existing in-app UPDATE
+on:
+  push:
+    branches: [main]
+    paths: ['.github/publish-v0202-code236-request.json']
+permissions:
+  contents: write
+concurrency:
+  group: byd-code236-publish-one
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: true
+      - name: Download and independently verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/publish-v0202-code236-request.json'
+          test ! -e BYD_SEAL_AUDIO_V02.02_CODE236.apk
+          mkdir -p /tmp/byd236
+          python3 - <<'PY'
+          import json, pathlib
+          req=json.loads(pathlib.Path('.github/publish-v0202-code236-request.json').read_text())
+          current=json.loads(pathlib.Path('manifest.json').read_text())
+          assert current['versionCode']==234 and current['sha256']=='6f69a4d175b69f90b40024646c658df94dc0b9f5066eda69a9dda34ba1a6c63b', 'Do not overwrite unexpected version'
+          assert req['source_run']==47745235684
+          assert req['artifact_id']==16028325135
+          assert req['source_sha']=='f09547f4b23e1c3c0811bac227cade7408bab850'
+          assert req['apk_name']=='BYD_AUDIO_02.02.236.R21.apk'
+          assert req['zip_sha256']=='b4924ac8f33020c914401202f0582e9907a8409852beb9144aa870fcce5d0bcc'
+          assert req['apk_sha256']=='0f95fbe490b8e5290772ad12592c93378e7cbe57bfafeaf808b2916ac8c86a3f'
+          assert req['archive_url'].startswith('https://sdmnt'), 'Expected ephemeral artifact URL'
+          pathlib.Path('/tmp/byd236/url').write_text(req['archive_url'])
+          PY
+          curl --fail --location --retry 1 --silent --show-error --max-time 120 "$(cat /tmp/byd236/url)" -o /tmp/byd236/archive.zip
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('/tmp/byd236/archive.zip')
+          x=json.loads(pathlib.Path('.github/publish-v0202-code236-request.json').read_text())
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==x['zip_sha256'],'ZIP mismatch'
+          PY
+          unzip -tq /tmp/byd236/archive.zip
+          unzip -q /tmp/byd236/archive.zip -d /tmp/byd236
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          req=json.loads(pathlib.Path('.github/publish-v0202-code236-request.json').read_text())
+          p=pathlib.Path('/tmp/byd236')/req['apk_name']
+          assert p.stat().st_size==3618124, 'APK size mismatch'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==req['apk_sha256'],'APK mismatch'
+          assert pathlib.Path('/tmp/byd236/SHA256SUMS.txt').read_text().split()[0]==req['apk_sha256']
+          assert 'DEVICE_PENDING' in pathlib.Path('/tmp/byd236/STATUS.txt').read_text()
+          assert pathlib.Path('/tmp/byd236/source_SHA.txt').read_text().strip()==req['source_sha']
+          PY
+          APK=/tmp/byd236/BYD_AUDIO_02.02.236.R21.apk
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          SIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" > /tmp/byd236/package.txt
+          grep -q "name='com.seunghyun.bydradioautoscan'" /tmp/byd236/package.txt
+          grep -q "versionCode='236'" /tmp/byd236/package.txt
+          grep -q "versionName='02.02'" /tmp/byd236/package.txt
+          grep -q "launchable-activity: name='com.seunghyun.bydradioautoscan.V0201ProductHomeActivity'" /tmp/byd236/package.txt
+          "$SIGNER" verify --verbose --print-certs "$APK" > /tmp/byd236/signing.txt
+          grep -qi 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/byd236/signing.txt
+          grep -qi 'cf00d495e6a69f32e8908ca294584a480a4404db80cedfe43ba7df5cb7a695b7' /tmp/byd236/signing.txt
+          grep -Fx 'Number of signers: 1' /tmp/byd236/signing.txt
+      - name: Publish the verified APK FIRST (not the manifest)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp /tmp/byd236/BYD_AUDIO_02.02.236.R21.apk BYD_SEAL_AUDIO_V02.02_CODE236.apk
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add BYD_SEAL_AUDIO_V02.02_CODE236.apk
+          git diff --cached --check
+          git commit -m 'Publish signed code236 trial APK before UPDATE manifest [skip ci]'
+          git push origin HEAD:main
+      - name: Verify published HTTPS APK byte-for-byte BEFORE manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL='https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE236.apk'
+          ok=0
+          for n in 1 2 3 4 5 6 7 8; do
+            if curl -fLsS --max-time 30 "$URL" -o /tmp/byd236/online.apk; then
+              if python3 - <<'PY'
+          import hashlib,json
+          p='/tmp/byd236/online.apk'
+          h=hashlib.sha256(open(p,'rb').read()).hexdigest()
+          x=json.load(open('.github/publish-v0202-code236-request.json'))
+          assert h==x['apk_sha256'],'Remote APK SHA mismatch'
+          PY
+              then ok=1;break;fi
+            fi
+            sleep 2
+          done
+          test "$ok" = 1
+      - name: Update manifest LAST, after verified remote APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('manifest.json')
+          d=json.loads(p.read_text())
+          x=json.loads(pathlib.Path('.github/publish-v0202-code236-request.json').read_text())
+          assert d['versionCode']==234
+          d.update({'versionCode':236,'versionName':'02.02','apkUrl':'https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE236.apk','sha256':x['apk_sha256'],'releaseNotes':'R21/236 주차 실차 시험판: SOC·ODO·속도·주행가능거리 읽기 복구, 구형 SDK 호환, 네 바퀴 공기압 및 온도 수신, 절전·권한 복귀 개선. 기존 HUD·카메라 대체 경로 유지. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지.'})
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add manifest.json
+          git diff --cached --check
+          git commit -m 'Enable verified code236 in existing in-app UPDATE channel [skip ci]'
+          git push origin HEAD:main
+      - name: Verify published manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --max-time 40 'https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/manifest.json' -o /tmp/byd236/manifest.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('.github/publish-v0202-code236-request.json'))
+          d=json.load(open('/tmp/byd236/manifest.json'))
+          assert d['versionCode']==236
+          assert d['sha256']==x['apk_sha256']
+          assert d['versionName']=='02.02'
+          assert d['apkUrl']=='https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE236.apk'
+          print('CODE236 IN-APP UPDATE: APK+MANIFEST VERIFIED')
+          PY
