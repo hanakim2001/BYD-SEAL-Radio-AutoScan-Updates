@@ -1,7 +1,7 @@
 {
-  "versionCode": 238,
+  "versionCode": 239,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE238.apk",
-  "sha256": "84c4b036236b20b8f4754a9f38e2d8890ae4588a68393a553a19baeaa4ecd163",
-  "releaseNotes": "R23/238 주차 실차 시험판: 통계·속도·타이어 리스너 호환성, 독립 공기압 조회 유지 및 권한 확인, 실제 공기압 저장 충돌 재시도 개선. R22 기능 누적 포함. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE239.apk",
+  "sha256": "896168e3332f9accac7d8fccd79c67f9fa8e475fdbf74ff09da5f9b154522c4c",
+  "releaseNotes": "R24/239 주차 실차 시험판: SOC·총 ODO·항속거리·속도 실제 수신값 저장 충돌 복구, TPMS 온도 공통 리스너 호환성 및 네 바퀴 실제 온도 저장 누락 방지. R23 기능 누적 포함. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
 }
