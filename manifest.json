@@ -1,7 +1,7 @@
 {
-  "versionCode": 244,
+  "versionCode": 245,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE244.apk",
-  "sha256": "985696b3cad140a2a76dd900f7ee852da7aad7e5def3b0d49d2303b01a3bc39c",
-  "releaseNotes": "R29/244 주차 실차 시험판: 정상 권한 승인 후 HOME/설정 차량 연결, 독립 PRND 조회·콜백 및 TPMS 정상 신호 복구 경로 개선. R28 누적 포함. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE245.apk",
+  "sha256": "858d200e572614181c91742170d5c0d8dd283f396f07b043b08c9c2ecf2aa9ef",
+  "releaseNotes": "R30/245 주차 실차 시험판: 실제 HOME 런처 독립 차량정보 연결 및 절전 복귀 수신 개선. R29 누적 포함. 실제 차량 수신·출력 미확인. 기존 앱 삭제 금지."
 }
