@@ -1,7 +1,7 @@
 {
-  "versionCode": 248,
+  "versionCode": 249,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE248.apk",
-  "sha256": "7b11eb43be584fa33972e324ff6562f36be94a1bc4507d319c0b67ffdf374c8a",
-  "releaseNotes": "R33/248 차량정보 수신 시험판: SOC·ODO·잔여거리 및 속도 개별 GET/COMMON 권한 승인 후 재수신, TPMS 이벤트 등록 복구, PRND 실제 GET 재조회 개선. R32 누적 포함. 실차 수신 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE249.apk",
+  "sha256": "fc7acdaf7da06ced2e590605f7da092a4fad0b91610156d29ba9492afb53bf04",
+  "releaseNotes": "R34/249 차량정보 수신 시험판: 진단용 SDK 초기화·이벤트 등록 경로 분리, 진단 담당 중 실제 권한 변경 감지, 화면 복귀 시 누락된 PRND 수신기 복구. R33 실차 미표시 결과 반영. 실차 수신 미확인. 기존 앱 삭제 금지."
 }
