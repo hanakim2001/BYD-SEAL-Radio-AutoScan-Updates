@@ -1,7 +1,7 @@
 {
-  "versionCode": 249,
+  "versionCode": 250,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE249.apk",
-  "sha256": "fc7acdaf7da06ced2e590605f7da092a4fad0b91610156d29ba9492afb53bf04",
-  "releaseNotes": "R34/249 차량정보 수신 시험판: 진단용 SDK 초기화·이벤트 등록 경로 분리, 진단 담당 중 실제 권한 변경 감지, 화면 복귀 시 누락된 PRND 수신기 복구. R33 실차 미표시 결과 반영. 실차 수신 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE250.apk",
+  "sha256": "1678e3de03789a304ecf9fa1e87fdc226639c6478cb940875009a0523e51d878",
+  "releaseNotes": "R35/250 시험판: 음악 반복 해제·즐겨찾기 글자 잘림 수정, i라디오 저장 방송국 3개 동일 행·높이 유지, 실제 속도 GET 수신값 저장 경합 개선. 차량 권한 거부 미해결, 실차 수신 미확인. 기존 앱 삭제 금지."
 }
