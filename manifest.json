@@ -1,7 +1,7 @@
 {
-  "versionCode": 251,
+  "versionCode": 252,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE251.apk",
-  "sha256": "b96fcecd9d0e3a5fb3139a4403fd49aaf9b6fbcaceaec2e2a54a5d4cc8529074",
-  "releaseNotes": "R36/251 시험판: 현재 계절 사진 최대 8장 30분 간격 순환, 앨범아트 가로 표시 영역 확대, 곡명 18sp·가수명 14sp, 정상 권한 기반 재연결 및 속도 콜백 누락 개선. 차량 권한 거부 미해결, 실차 수신 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE252.apk",
+  "sha256": "125bf6ad3000244d3b07bb8dd896a8bcd7fc85df8e53214ea254f2e31dd620cd",
+  "releaseNotes": "R37/252 시험판: 정상 권한 기반 SOC·ODO·잔여거리·속도 조회 재시도 및 HOME·진단 서비스 초기 수신기 연결 복구 개선. 음악·라디오·UI 기존 유지. 차량 권한 거부 미해결, 실차 수신 미확인. 기존 앱 삭제 금지."
 }
