@@ -1,7 +1,7 @@
 {
-  "versionCode": 254,
+  "versionCode": 255,
   "versionName": "02.02",
-  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE254.apk",
-  "sha256": "224ed4ab9f0d8f5acd8ea402958da52ec0752cb53dfa9d1d3ea559d7f111e237",
-  "releaseNotes": "R39/254 시험판: 정상 권한 보유 시 구형 계기판 TPMS 온도 콜백 및 PRND 최초 콜백 수신 경로 복원. 음악·라디오·UI 기존 유지. 과거 code210 Sidecar 권한 문제 미해결, 실차 수신 미확인. 기존 앱 삭제 금지."
+  "apkUrl": "https://raw.githubusercontent.com/hanakim2001/BYD-SEAL-Radio-AutoScan-Updates/main/BYD_SEAL_AUDIO_V02.02_CODE255.apk",
+  "sha256": "e66bcbb8ea2002664e933a73dec06b9b0f28702dc0f53117c2f99537179ac21b",
+  "releaseNotes": "R40/255 시험판: 정상 권한 상태에서 누락된 계기판 TPMS 온도 수신기의 명시적 재연결 복구 추가. 기존 기능·UI·서명 유지. 실제 권한 및 실차 수신 미확인. 기존 앱 삭제 금지."
 }
